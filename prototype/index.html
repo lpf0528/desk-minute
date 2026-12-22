@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工位一分钟</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7ebe4;color:#193d35;font:15px "Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100svh;padding:12px}main{width:min(400px,100%);background:#fffef7;border-radius:32px;padding:24px;box-shadow:0 18px 54px #23453616;text-align:center}header,nav,footer{display:flex;align-items:center;gap:6px}header{justify-content:space-between;font-size:17px;font-weight:bold}time{font: bold 18px monospace}nav{margin-top:22px;background:#eef1e9;border-radius:16px;padding:4px}button{cursor:pointer;flex:1;border:none;border-radius:13px;padding:11px 0;background:transparent;color:inherit;font:inherit}button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #1232;font-weight:bold}canvas{width:100%;display:block}h1{font-size:26px;margin:0}p{color:#557166;margin:9px 0 20px;font-size:14px}aside{height:6px;background:#e4eae3;border-radius:5px;overflow:hidden}div{height:100%;background:#ed8056;transform-origin:left}footer{margin-top:20px}#start{background:#193d35;color:white;flex:3}#reset{background:#edf1ea}small{display:block;margin-top:14px;color:#63796f}
+</style>
+<main><header><span>🌱 工位一分钟</span><time>01:00</time></header>
+<nav><button>松松肩</button><button>抬脚跟</button><button>慢呼吸</button></nav>
+<canvas width="900" height="740" aria-label="动作循环示范"></canvas>
+<h1></h1><p></p><aside><div></div></aside>
+<footer><button id="start">开始一分钟</button><button id="reset">重置</button></footer><small>循环预览中 · 点击开始后计时</small></main>
+<script>
+const $=s=>document.querySelector(s), c=$('canvas').getContext('2d'),tabs=[...document.querySelectorAll('nav button')],ink='#193d35',orange='#ed8056',mint='#b2e5bd'
+c.scale(3,3);c.lineCap=c.lineJoin='round'
+function path(d,w=4,color=ink,fill){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle=color;c.stroke(p)}}
+function oval(x,y,a,b,f,w=0){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill();if(w){c.lineWidth=w;c.strokeStyle=ink;c.stroke()}}
+function arrow(x,y,s){c.save();c.translate(x,y);c.scale(1,s);path('M0 12V-12M-6 -6L0 -12L6 -6',3,orange);c.restore()}
+function draw(u,up){
+ c.clearRect(0,0,300,247);oval(150,126,103,103,'#eff5e9')
+ if(mode===1){
+ path('M50 199H250',3);let k=110+17*u,y=136-26*u;path('M38 77H'+(k+22)+'Q'+(k+35)+' 77 '+(k+35)+' 90V'+(y+17)+'H'+k+'V107H38',4,ink,mint)
+ c.save();c.translate(211,197);c.rotate(.30*u);c.translate(-211,-197)
+ path('M110 136H145L150 156Q161 165 197 171Q225 174 223 193Q223 197 216 197H110Q97 197 102 181Z',4,ink,'#fffef7')
+ path('M108 148H146M104 177Q127 177 127 196M190 171Q179 180 180 196',3)
+ oval(113,187,6,6,orange);c.restore();arrow(76,164,up?1:-1);return}
+ let h=mode===0?22*u:4*u,b=mode===2?9*u:0
+ oval(150,215,66,5,'#d6e4d3')
+ for(let s of [-1,1]){
+ c.save();c.translate(150,0);c.scale(s,1)
+ path('M0 117L22 117Q24 '+(138-h)+' '+(50+b)+' '+(145-h)+'Q'+(66+b)+' '+(149-h)+' '+(66+b)+' 206L0 206',0,ink,mint)
+ path('M22 116Q24 '+(138-h)+' '+(50+b)+' '+(145-h)+'Q'+(66+b)+' '+(149-h)+' '+(66+b)+' 206M'+(42+b)+' 177L'+(44+b)+' 206')
+ if(mode===0){oval(49,146-h,6,6,orange);arrow(83,137,up?1:-1)}
+ c.restore()}
+ path('M'+(84-b)+' 206H'+(216+b))
+ if(mode===2)oval(150,166,14+16*u,14+16*u,'#fffef7',2)
+ oval(150,84,46,43,'#fffef7',4)
+ path('M150 40Q143 20 127 26Q129 40 150 40Q157 18 174 23Q170 41 150 40',3,ink,mint)
+ for(let x of [134,166]){if(mode===2)path('M'+(x-5)+' 84q5 5 10 0',3);else oval(x,83,3,5,ink);oval(x+(x<150?-9:9),96,6,3,'#ffc6aa')}
+ path('M144 97q6 6 12 0',3)
+}
+let mode,state,base,elapsed
+function choose(i){mode=i;state='preview';base=performance.now();elapsed=0;tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));$('p').textContent=['双臂自然垂下，轻轻耸肩，头保持不动','坐稳，前脚掌贴地，双脚一起抬落','按舒服的深度呼吸，跟不上就按自己的节奏'][i];labels()}
+function labels(){$('#start').textContent={preview:'开始一分钟',run:'暂停',pause:'继续',done:'再来一分钟'}[state];$('small').textContent={preview:'循环预览中 · 点击开始后计时',run:'幅度以舒适为准 · 不适就停下',pause:'已暂停',done:'这一分钟完成啦'}[state]}
+tabs.forEach((t,i)=>t.onclick=()=>choose(i));$('#reset').onclick=()=>choose(mode)
+$('#start').onclick=()=>{let now=performance.now();if(state==='run'){elapsed+=now-base;state='pause'}else{if(state!=='pause')elapsed=0;base=now;state='run'}labels()}
+function frame(now){
+ let t=Math.max(0,elapsed+(['run','preview'].includes(state)?now-base:0))/1000
+ if(state==='run'&&t>=60){state='done';elapsed=60000;t=60;labels()}
+ let d=[6,4,10][mode],a=[2,2,4][mode],x=t%d,up=x<a,v=up?x/a:(d-x)/(d-a)
+ draw((1-Math.cos(Math.PI*v))/2,up)
+ $('h1').textContent=state==='done'?'放松一下':[['轻轻耸肩','慢慢放松'],['抬起脚跟','缓缓落下'],['轻轻吸气','自然呼气']][mode][+!up]
+ let left=state==='preview'?60:Math.ceil(60-t);$('time').textContent=left===60?'01:00':'00:'+String(left).padStart(2,'0')
+ $('div').style.transform='scaleX('+(state==='preview'?0:t/60)+')';requestAnimationFrame(frame)}
+choose(0);requestAnimationFrame(frame)
+</script></html>
