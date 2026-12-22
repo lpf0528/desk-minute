@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { createPreview, type sproutActions } from './sprout'
 
-const props = defineProps<{ action: typeof sproutActions[number], theme: 'sprout' | 'pig' }>()
+const props = defineProps<{ action: typeof sproutActions[number], theme: NonNullable<Parameters<typeof createPreview>[2]> }>()
 const canvas = ref<HTMLCanvasElement>()
 let frame: number
 

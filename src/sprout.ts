@@ -14,27 +14,50 @@ export const sproutActions = [
     { name: '左右看', mode: 'gaze', period: 6, rise: 3 },
     { name: '交替抬膝', mode: 'knee', period: 6, rise: 3 },
 ];
-export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' = 'sprout') {
+export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' = 'sprout') {
     const pig = theme === 'pig';
-    const ink = pig ? cocoa : '#193d35', orange = pig ? '#ee5977' : '#ed8056', mint = pig ? pink : '#b2e5bd';
+    const moon = theme === 'moon';
+    const ink = moon ? '#354967' : pig ? cocoa : '#193d35';
+    const orange = moon ? '#608ce0' : pig ? '#ee5977' : '#ed8056';
+    const mint = moon ? '#dae7ff' : pig ? pink : '#b2e5bd';
+    let arrowOpacity = 1;
     c.scale(3, 3);
     c.lineCap = c.lineJoin = 'round';
     function path(d: string, w = 4, color = ink, fill?: string) { let p = new Path2D(d); if (fill) {
-        c.fillStyle = fill;
+        c.fillStyle = moon && fill === '#fffef7' ? 'white' : fill;
         c.fill(p);
     } if (w) {
-        c.lineWidth = w;
+        c.lineWidth = moon ? w * 0.7 : w;
         c.strokeStyle = color;
         c.stroke(p);
     } }
-    function oval(x: number, y: number, a: number, b: number, f: string, w = 0) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fillStyle = f; c.fill(); if (w) {
-        c.lineWidth = w;
+    function oval(x: number, y: number, a: number, b: number, f: string, w = 0) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fillStyle = moon && f === '#fffef7' ? 'white' : f; c.fill(); if (w) {
+        c.lineWidth = moon ? w * 0.7 : w;
         c.strokeStyle = ink;
         c.stroke();
     } }
-    function arrow(x: number, y: number, s: number) { c.save(); c.translate(x, y); c.scale(1, s); path('M0 12V-12M-6 -6L0 -12L6 -6', 3, orange); c.restore(); }
+    function arrow(x: number, y: number, s: number) { c.save(); c.globalAlpha = arrowOpacity; c.translate(x, y); c.scale(1, s); path('M0 12V-12M-6 -6L0 -12L6 -6', 3, orange); c.restore(); }
+    function moonFace(y: number, scale: number, open: number, side: number) {
+        c.save();
+        c.translate(150, y);
+        c.scale(scale, scale);
+        oval(0, 0, 45, 45, 'white', 3 / scale);
+        if (mode === 'turn') {
+            c.translate(side * 20, 0);
+            c.scale(1 - 0.3 * side * side, 1);
+        }
+        for (const x of [-15, 15]) {
+            const gaze = mode === 'gaze' ? side * 6 : 0;
+            if (mode === 'gaze') oval(x, -2, 11, 9, 'white', 2);
+            const width = 5 * (1 - open);
+            path(`M${x + gaze - width} ${-2 - 3 * open}q${width} ${5 * (1 - open)} ${2 * width} ${6 * open}`, 5);
+        }
+        path('M-5 11Q0 15 5 11', 3);
+        c.restore();
+    }
     function eyes(u: number, side: number) {
         const open = mode === 'gaze' ? 1 : 1 - u;
+        if (moon) return moonFace(124, 2, open, side);
         if (pig) {
             const sleepy = mode === 'rest' && open === 0;
             pigFace(c, 150, 132, 1.77, { open, sleepy, wiggle: u, gaze: mode === 'gaze' ? side : 0 });
@@ -101,7 +124,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
 
     function draw(u: number, up: boolean, side: number) {
         c.clearRect(0, 0, 300, 247);
-        oval(150, 126, 103, 103, pig ? '#ffe9e6' : '#eff5e9');
+        if (!moon) oval(150, 126, 103, 103, pig ? '#ffe9e6' : '#eff5e9');
         if (pig) {
             for (const [x, y] of [[46, 71], [255, 162]]) {
                 c.save();
@@ -163,7 +186,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         }
         const h = mode === 0 ? 22 * u : mode === 2 ? 4 * u : 0;
         const b = mode === 2 ? 9 * u : 0;
-        oval(150, 215, 66, 5, pig ? '#f4cdcd' : '#d6e4d3');
+        if (!moon) oval(150, 215, 66, 5, pig ? '#f4cdcd' : '#d6e4d3');
         for (let s of [-1, 1]) {
             c.save();
             c.translate(150, 0);
@@ -198,6 +221,11 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
                 c.rotate(side * 0.32);
                 c.translate(-150, -126);
             }
+        }
+        if (moon) {
+            moonFace(84 - h * 0.18, 1, mode === 2 ? 0 : 1, side);
+            c.restore();
+            return;
         }
         if (pig) {
             pigFace(c, 150, 84 - h * 0.18, 1.07, {
@@ -236,6 +264,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         const phase = up ? elapsed / peak : Math.min(1, (duration - elapsed) / fall);
         const progress = (1 - Math.cos(Math.PI * phase)) / 2;
         const side = t < duration ? -progress : progress;
+        if (moon) arrowOpacity = Math.min(1, 8 * progress, 8 * (1 - progress));
         draw(progress, up, side);
     };
 }
