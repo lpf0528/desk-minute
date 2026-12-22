@@ -1,3 +1,4 @@
+import { createPixelScene } from './pixel';
 import { cocoa, pigFace, pink } from './pig';
 
 export const sproutActions = [
@@ -14,14 +15,15 @@ export const sproutActions = [
     { name: '左右看', mode: 'gaze', period: 6, rise: 3 },
     { name: '交替抬膝', mode: 'knee', period: 6, rise: 3 },
 ];
-export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' = 'sprout') {
+export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' | 'pixel' = 'sprout') {
     const pig = theme === 'pig';
     const moon = theme === 'moon';
     const ink = moon ? '#354967' : pig ? cocoa : '#193d35';
     const orange = moon ? '#608ce0' : pig ? '#ee5977' : '#ed8056';
     const mint = moon ? '#dae7ff' : pig ? pink : '#b2e5bd';
     let arrowOpacity = 1;
-    c.scale(3, 3);
+    const pixel = theme === 'pixel' ? createPixelScene(c, mode) : null;
+    if (!pixel) c.scale(3, 3);
     c.lineCap = c.lineJoin = 'round';
     function path(d: string, w = 4, color = ink, fill?: string) { let p = new Path2D(d); if (fill) {
         c.fillStyle = moon && fill === '#fffef7' ? 'white' : fill;
@@ -264,6 +266,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         const phase = up ? elapsed / peak : Math.min(1, (duration - elapsed) / fall);
         const progress = (1 - Math.cos(Math.PI * phase)) / 2;
         const side = t < duration ? -progress : progress;
+        if (pixel) return pixel(progress, side, up, t / period);
         if (moon) arrowOpacity = Math.min(1, 8 * progress, 8 * (1 - progress));
         draw(progress, up, side);
     };
