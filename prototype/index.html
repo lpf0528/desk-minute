@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#e7ebe4;color:#193d35;font:15px "Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100svh;padding:12px}main{width:min(400px,100%);background:#fffef7;border-radius:32px;padding:24px;box-shadow:0 18px 54px #23453616;text-align:center}header,nav,footer{display:flex;align-items:center;gap:6px}header{justify-content:space-between;font-size:17px;font-weight:bold}time{font: bold 18px monospace}nav{margin-top:22px;background:#eef1e9;border-radius:16px;padding:4px}button{cursor:pointer;flex:1;border:none;border-radius:13px;padding:11px 0;background:transparent;color:inherit;font:inherit}button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #1232;font-weight:bold}canvas{width:100%;display:block}h1{font-size:26px;margin:0}p{color:#557166;margin:9px 0 20px;font-size:14px}aside{height:6px;background:#e4eae3;border-radius:5px;overflow:hidden}div{height:100%;background:#ed8056;transform-origin:left}footer{margin-top:20px}#start{background:#193d35;color:white;flex:3}#reset{background:#edf1ea}small{display:block;margin-top:14px;color:#63796f}
 </style>
 <main><header><span>🌱 工位一分钟</span><time>01:00</time></header>
-<nav><button>松松肩</button><button>抬脚跟</button><button>慢呼吸</button></nav>
+<nav><button>松松肩</button><button>抬脚跟</button><button>慢呼吸</button><button>夹臀</button></nav>
 <canvas width="900" height="740" aria-label="动作循环示范"></canvas>
 <h1></h1><p></p><aside><div></div></aside>
 <footer><button id="start">开始一分钟</button><button id="reset">重置</button></footer><small>循环预览中 · 点击开始后计时</small></main>
@@ -13,8 +13,29 @@ c.scale(3,3);c.lineCap=c.lineJoin='round'
 function path(d,w=4,color=ink,fill){let p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}if(w){c.lineWidth=w;c.strokeStyle=color;c.stroke(p)}}
 function oval(x,y,a,b,f,w=0){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill();if(w){c.lineWidth=w;c.strokeStyle=ink;c.stroke()}}
 function arrow(x,y,s){c.save();c.translate(x,y);c.scale(1,s);path('M0 12V-12M-6 -6L0 -12L6 -6',3,orange);c.restore()}
-function draw(u,up){
+function drawGlutes(u,phase){
+ // 后视坐姿，座面和腰线固定，左右肌群对称收紧。
+ path('M84 188V212M216 188V212',5)
+ path('M63 172H237A8 8 0 0 1 237 188H63A8 8 0 0 1 63 172Z',4,ink,'#fffef7')
+ path('M99 47L94 93H206L201 47',4,ink,mint)
+ const w=76-7*u
+ path(`M94 91H206C${150+w} 125 ${150+w} 172 184 172H116C${150-w} 172 ${150-w} 125 94 91Z`,4,ink,'#fffef7')
+ path('M90 101H210M144 91V101M156 91V101',3)
+ for(const side of [-1,1]){
+   c.save();c.translate(150,138);c.scale(side,1)
+   c.globalAlpha=.35+.55*u
+   oval(34-6*u,-3*u,26-4*u,24+2*u,orange)
+   c.globalAlpha=1
+   path('M16 -21Q32 -15 49 -21L46 -3L31 5L17 -3Z',2)
+   c.translate(94-8*u,0)
+   if(phase===1)path('M-4 -7V7M4 -7V7',4,orange)
+   else {c.rotate(phase===0?-Math.PI/2:Math.PI/2);arrow(0,0,1)}
+   c.restore()
+ }
+}
+function draw(u,up,phase){
  c.clearRect(0,0,300,247);oval(150,126,103,103,'#eff5e9')
+ if(mode===3)return drawGlutes(u,phase)
  if(mode===1){
  path('M50 199H250',3);let k=110+17*u,y=136-26*u;path('M38 77H'+(k+22)+'Q'+(k+35)+' 77 '+(k+35)+' 90V'+(y+17)+'H'+k+'V107H38',4,ink,mint)
  c.save();c.translate(211,197);c.rotate(.30*u);c.translate(-211,-197)
@@ -37,16 +58,19 @@ function draw(u,up){
  path('M144 97q6 6 12 0',3)
 }
 let mode,state,base,elapsed
-function choose(i){mode=i;state='preview';base=performance.now();elapsed=0;tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));$('p').textContent=['双臂自然垂下，轻轻耸肩，头保持不动','坐稳，前脚掌贴地，双脚一起抬落','按舒服的深度呼吸，跟不上就按自己的节奏'][i];labels()}
+function choose(i){mode=i;state='preview';base=performance.now();elapsed=0;tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j));$('p').textContent=['双臂自然垂下，轻轻耸肩，头保持不动','坐稳，前脚掌贴地，双脚一起抬落','按舒服的深度呼吸，跟不上就按自己的节奏','坐稳，双脚平放，轻夹臀部，保持自然呼吸'][i];labels()}
 function labels(){$('#start').textContent={preview:'开始一分钟',run:'暂停',pause:'继续',done:'再来一分钟'}[state];$('small').textContent={preview:'循环预览中 · 点击开始后计时',run:'幅度以舒适为准 · 不适就停下',pause:'已暂停',done:'这一分钟完成啦'}[state]}
 tabs.forEach((t,i)=>t.onclick=()=>choose(i));$('#reset').onclick=()=>choose(mode)
 $('#start').onclick=()=>{let now=performance.now();if(state==='run'){elapsed+=now-base;state='pause'}else{if(state!=='pause')elapsed=0;base=now;state='run'}labels()}
 function frame(now){
  let t=Math.max(0,elapsed+(['run','preview'].includes(state)?now-base:0))/1000
  if(state==='run'&&t>=60){state='done';elapsed=60000;t=60;labels()}
- let d=[6,4,10][mode],a=[2,2,4][mode],x=t%d,up=x<a,v=up?x/a:(d-x)/(d-a)
- draw((1-Math.cos(Math.PI*v))/2,up)
- $('h1').textContent=state==='done'?'放松一下':[['轻轻耸肩','慢慢放松'],['抬起脚跟','缓缓落下'],['轻轻吸气','自然呼气']][mode][+!up]
+ const d=[6,4,10,6][mode],a=[2,2,4,2][mode],hold=mode===3?2:0,x=t%d
+ const phase=x<a?0:x<a+hold?1:2
+ const v=phase===0?x/a:phase===1?1:(d-x)/(d-a-hold)
+ draw((1-Math.cos(Math.PI*v))/2,phase===0,phase)
+ const cues=[['轻轻耸肩','慢慢放松'],['抬起脚跟','缓缓落下'],['轻轻吸气','自然呼气'],['轻轻夹臀','保持收紧','慢慢放松']][mode]
+ $('h1').textContent=state==='done'?'放松一下':cues[phase===2?cues.length-1:phase]
  let left=state==='preview'?60:Math.ceil(60-t);$('time').textContent=left===60?'01:00':'00:'+String(left).padStart(2,'0')
  $('div').style.transform='scaleX('+(state==='preview'?0:t/60)+')';requestAnimationFrame(frame)}
 choose(0);requestAnimationFrame(frame)
