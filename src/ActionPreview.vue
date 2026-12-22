@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+import { createPreview, type sproutActions } from './sprout'
+
+const props = defineProps<{ action: typeof sproutActions[number] }>()
+const canvas = ref<HTMLCanvasElement>()
+let frame: number
+
+onMounted(() => {
+  const context = canvas.value?.getContext('2d')
+  if (!context) return
+  const draw = createPreview(context, props.action)
+  const start = performance.now()
+  function animate(now: number) {
+    draw(Math.max(0, now - start) / 1000)
+    frame = requestAnimationFrame(animate)
+  }
+  animate(start)
+})
+
+onUnmounted(() => cancelAnimationFrame(frame))
+</script>
+
+<template>
+  <figure>
+    <canvas ref="canvas" width="900" height="740" :aria-label="action.name + '动作示范'"></canvas>
+    <figcaption>{{ action.name }}</figcaption>
+  </figure>
+</template>
