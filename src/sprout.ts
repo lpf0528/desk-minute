@@ -1,3 +1,5 @@
+import { cocoa, pigFace, pink } from './pig';
+
 export const sproutActions = [
     { name: '松松肩', mode: 0, period: 6, rise: 2 },
     { name: '抬脚跟', mode: 1, period: 4, rise: 2 },
@@ -12,8 +14,9 @@ export const sproutActions = [
     { name: '左右看', mode: 'gaze', period: 6, rise: 3 },
     { name: '交替抬膝', mode: 'knee', period: 6, rise: 3 },
 ];
-export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number]) {
-    const ink = '#193d35', orange = '#ed8056', mint = '#b2e5bd';
+export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' = 'sprout') {
+    const pig = theme === 'pig';
+    const ink = pig ? cocoa : '#193d35', orange = pig ? '#ee5977' : '#ed8056', mint = pig ? pink : '#b2e5bd';
     c.scale(3, 3);
     c.lineCap = c.lineJoin = 'round';
     function path(d: string, w = 4, color = ink, fill?: string) { let p = new Path2D(d); if (fill) {
@@ -32,6 +35,12 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
     function arrow(x: number, y: number, s: number) { c.save(); c.translate(x, y); c.scale(1, s); path('M0 12V-12M-6 -6L0 -12L6 -6', 3, orange); c.restore(); }
     function eyes(u: number, side: number) {
         const open = mode === 'gaze' ? 1 : 1 - u;
+        if (pig) {
+            const sleepy = mode === 'rest' && open === 0;
+            pigFace(c, 150, 132, 1.77, { open, sleepy, wiggle: u, gaze: mode === 'gaze' ? side : 0 });
+            if (sleepy) path('M222 44h12l-12 14h12M241 21h15l-15 17h15', 3, orange);
+            return;
+        }
         oval(150, 130, 99, 85, '#fffef7', 4);
         path('M150 45Q140 20 118 25Q121 46 150 45Q161 16 183 21Q180 45 150 45', 3, ink, mint);
         for (const x of [111, 189]) {
@@ -52,6 +61,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
 
     function hand(closed: number) {
         path('M124 183V222H186V183', 4, ink, mint);
+        if (pig) pigFace(c, 155, 211, 0.21);
         const spread = 1 - closed;
         for (const [i, length] of [61, 78, 68, 47].entries()) {
             c.save();
@@ -74,6 +84,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
     function knees(side: number, rising: boolean) {
         path('M72 106H228M81 106V202M219 106V202');
         path('M102 37V95H198V37', 4, ink, mint);
+        if (pig) pigFace(c, 150, 61, 0.42);
         path('M74 210H226', 3);
         for (const sign of [-1, 1]) {
             const lift = Math.max(0, side * sign) * 38;
@@ -90,7 +101,16 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
 
     function draw(u: number, up: boolean, side: number) {
         c.clearRect(0, 0, 300, 247);
-        oval(150, 126, 103, 103, '#eff5e9');
+        oval(150, 126, 103, 103, pig ? '#ffe9e6' : '#eff5e9');
+        if (pig) {
+            for (const [x, y] of [[46, 71], [255, 162]]) {
+                c.save();
+                c.translate(x, y);
+                c.scale(0.65 + u * 0.35, 0.65 + u * 0.35);
+                path('M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10', 0, ink, '#ffb14e');
+                c.restore();
+            }
+        }
         if (mode === 'blink' || mode === 'rest' || mode === 'gaze') return eyes(u, side);
         if (mode === 'hand') return hand(u);
         if (mode === 'knee') return knees(side, up);
@@ -112,6 +132,15 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
                 c.restore();
             }
             path('M101 94H199M150 151V165', 3);
+            if (pig) {
+                c.save();
+                c.translate(150, 111);
+                c.rotate(0.38 * u);
+                const curl = 'M0 0C-5 -17 20 -21 18 -9C16 3 -6 -9 7 -24Q13 -30 18 -29';
+                path(curl, 10, ink);
+                path(curl, 5, pink);
+                c.restore();
+            }
             return;
         }
         if (mode === 1 || mode === 'toe') {
@@ -126,6 +155,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
             c.translate(-pivot, -197);
             path('M110 136H145L150 156Q161 165 197 171Q225 174 223 193Q223 197 216 197H110Q97 197 102 181Z', 4, ink, '#fffef7');
             path('M108 148H146M104 177Q127 177 127 196M190 171Q179 180 180 196', 3);
+            if (pig) pigFace(c, 155, 178, 0.29);
             oval(toe ? 207 : 113, 187, 6, 6, orange);
             c.restore();
             arrow(toe ? 239 : 76, 164, up ? 1 : -1);
@@ -133,7 +163,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         }
         const h = mode === 0 ? 22 * u : mode === 2 ? 4 * u : 0;
         const b = mode === 2 ? 9 * u : 0;
-        oval(150, 215, 66, 5, '#d6e4d3');
+        oval(150, 215, 66, 5, pig ? '#f4cdcd' : '#d6e4d3');
         for (let s of [-1, 1]) {
             c.save();
             c.translate(150, 0);
@@ -169,6 +199,15 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
                 c.translate(-150, -126);
             }
         }
+        if (pig) {
+            pigFace(c, 150, 84 - h * 0.18, 1.07, {
+                open: mode === 2 ? 0 : 1,
+                turn: mode === 'turn' ? side : 0,
+                wiggle: u,
+            });
+            c.restore();
+            return;
+        }
         oval(150, 84, 46, 43, '#fffef7', 4);
         path('M150 40Q143 20 127 26Q129 40 150 40Q157 18 174 23Q170 41 150 40', 3, ink, mint);
         if (mode === 'turn') {
@@ -196,6 +235,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         const fall = mode === 'rest' ? 1 : duration - peak;
         const phase = up ? elapsed / peak : Math.min(1, (duration - elapsed) / fall);
         const progress = (1 - Math.cos(Math.PI * phase)) / 2;
-        draw(progress, up, t < duration ? -progress : progress);
+        const side = t < duration ? -progress : progress;
+        draw(progress, up, side);
     };
 }

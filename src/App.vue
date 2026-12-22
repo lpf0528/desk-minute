@@ -5,8 +5,15 @@ import actions from './actions.json'
 import ActionPreview from './ActionPreview.vue'
 import { sproutActions } from './sprout'
 
-const themes = [{ id: 'sprout', name: '小芽', actions: sproutActions }]
-const theme = ref(themes[0])
+const themes = [
+  { id: 'sprout', name: '小芽', icon: '🌱', actions: sproutActions },
+  { id: 'pig', name: '小猪', icon: '🐷', actions: sproutActions },
+] as const
+const theme = ref<typeof themes[number]>(themes.find(item => item.id === localStorage.getItem('desk-minute.style')) ?? themes[0])
+function selectTheme(item: typeof themes[number]) {
+  theme.value = item
+  localStorage.setItem('desk-minute.style', item.id)
+}
 const page = ref<'theme' | 'scene'>('theme')
 const scenes = [
   { id: 'all', name: '综合运动', sky: '#e4f4db', hill: '#86bd84', sun: '#ffbf55' },
@@ -46,13 +53,13 @@ function select(scene: typeof scenes[number]) {
     <h1>主题</h1>
     <p>选择动作示范的动画风格</p>
     <div class="styles" role="group" aria-label="动画主题">
-      <button v-for="item in themes" :key="item.id" :aria-pressed="theme.id === item.id" @click="theme = item">
-        🌱 {{ item.name }}
+      <button v-for="item in themes" :key="item.id" :aria-pressed="theme.id === item.id" :class="item.id" @click="selectTheme(item)">
+        {{ item.icon }} {{ item.name }}
       </button>
     </div>
     <h2>{{ theme.name }} · 动作预览</h2>
-    <div class="previews" :key="theme.id">
-      <ActionPreview v-for="action in theme.actions" :key="action.name" :action="action" />
+    <div class="previews" :class="theme.id" :key="theme.id">
+      <ActionPreview v-for="action in theme.actions" :key="action.name" :action="action" :theme="theme.id" />
     </div>
   </main>
   <main v-else>

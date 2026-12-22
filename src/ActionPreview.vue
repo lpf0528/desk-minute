@@ -2,14 +2,14 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { createPreview, type sproutActions } from './sprout'
 
-const props = defineProps<{ action: typeof sproutActions[number] }>()
+const props = defineProps<{ action: typeof sproutActions[number], theme: 'sprout' | 'pig' }>()
 const canvas = ref<HTMLCanvasElement>()
 let frame: number
 
 onMounted(() => {
   const context = canvas.value?.getContext('2d')
   if (!context) return
-  const draw = createPreview(context, props.action)
+  const draw = createPreview(context, props.action, props.theme)
   const start = performance.now()
   function animate(now: number) {
     draw(Math.max(0, now - start) / 1000)
