@@ -1,3 +1,4 @@
+import { createStick } from './stick';
 import { createGlyph } from './glyph';
 import { createPerson } from './person';
 import { createPixelScene } from './pixel';
@@ -17,7 +18,7 @@ export const sproutActions = [
     { name: '左右看', mode: 'gaze', period: 6, rise: 3 },
     { name: '交替抬膝', mode: 'knee', period: 6, rise: 3 },
 ];
-export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' | 'pixel' | 'glyph' | 'boy' | 'girl' = 'sprout') {
+export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' | 'pixel' | 'glyph' | 'boy' | 'girl' | 'stick' = 'sprout') {
     const pig = theme === 'pig';
     const moon = theme === 'moon';
     const ink = moon ? '#354967' : pig ? cocoa : '#193d35';
@@ -26,6 +27,7 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
     let arrowOpacity = 1;
     const custom = theme === 'pixel' ? createPixelScene(c, mode)
         : theme === 'boy' || theme === 'girl' ? createPerson(c, mode, theme)
+        : theme === 'stick' ? createStick(c, mode, period)
         : theme === 'glyph' ? createGlyph(c, mode) : null;
     if (!custom) c.scale(3, 3);
     c.lineCap = c.lineJoin = 'round';
