@@ -19,6 +19,15 @@ nav button[aria-current] { color: #17684d; background: #dfeee5; }
 .styles .pig[aria-pressed=true] { background: #fff2f3; border-color: #d75b77; box-shadow: 0 0 0 1px #d75b77; color: #a33454; }
 .styles .pig[aria-pressed=true]::after { background: #d75b77; }
 .previews.moon figure { background: #f8faff; border-color: #e2e9f4; color: #354967; }
+.boy { --paper: #f4faff; --pen: #3277ab; }
+.girl { --paper: #fff7f2; --pen: #bf5142; }
+.previews:is(.boy,.girl) figure, .styles :is(.boy,.girl)[aria-pressed=true] {
+  background: var(--paper);
+  color: #232535;
+  border-color: color-mix(in srgb, var(--pen) 24%, white);
+}
+.styles :is(.boy,.girl)[aria-pressed=true] { box-shadow: 0 0 0 1px var(--pen); color: var(--pen); }
+.styles :is(.boy,.girl)[aria-pressed=true]::after { background: var(--pen); }
 .styles .moon[aria-pressed=true] { background: #eef4ff; border-color: #587ac0; box-shadow: 0 0 0 1px #587ac0; color: #354967; }
 .styles .moon[aria-pressed=true]::after { background: #587ac0; }
 .previews canvas { width: 100%; display: block; }
