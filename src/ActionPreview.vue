@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import { glyphLabels } from './glyph'
 import { createPreview, type sproutActions } from './sprout'
 
 const props = defineProps<{ action: typeof sproutActions[number], theme: NonNullable<Parameters<typeof createPreview>[2]> }>()
@@ -24,6 +25,9 @@ onUnmounted(() => cancelAnimationFrame(frame))
 <template>
   <figure>
     <canvas ref="canvas" width="900" height="740" :aria-label="action.name + '动作示范'"></canvas>
-    <figcaption>{{ action.name }}</figcaption>
+    <figcaption>
+      <span v-if="theme === 'glyph'" aria-hidden="true">{{ glyphLabels[action.mode] }}</span>
+      {{ action.name }}
+    </figcaption>
   </figure>
 </template>

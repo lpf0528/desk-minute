@@ -10,6 +10,7 @@ const themes = [
   { id: 'pig', name: '小猪', icon: '🐷', actions: sproutActions },
   { id: 'moon', name: '月白', icon: '☾', actions: sproutActions },
   { id: 'pixel', name: '像素猫', icon: '👾', actions: sproutActions },
+  { id: 'glyph', name: '象形', icon: '人', actions: sproutActions },
 ] as const
 const theme = ref<typeof themes[number]>(themes.find(item => item.id === localStorage.getItem('desk-minute.style')) ?? themes[0])
 function selectTheme(item: typeof themes[number]) {
