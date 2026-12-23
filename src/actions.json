@@ -1,0 +1,14 @@
+[
+  {"name":"缓慢眨眼", "area":"眼睛", "cue":"自然闭眼，再慢慢睁开。", "periodMs":4000, "themes":["meeting","relax"]},
+  {"name":"闭眼休息", "area":"眼睛", "cue":"轻闭双眼，保持自然呼吸。", "periodMs":15000, "themes":["relax"]},
+  {"name":"耸肩放松", "area":"肩颈", "cue":"轻抬双肩，稍作停留，再放松。", "periodMs":6000, "themes":["relax"]},
+  {"name":"左右转头", "area":"肩颈", "cue":"缓慢向左转头，回正后换边。", "periodMs":10000, "themes":["relax"]},
+  {"name":"坐姿踮脚", "area":"脚部", "cue":"前脚掌贴地，抬起脚跟再放下。", "periodMs":4000, "themes":["quiet","meeting"]},
+  {"name":"坐姿勾脚", "area":"脚部", "cue":"脚跟贴地，抬起脚尖再放下。", "periodMs":4000, "themes":["quiet"]},
+  {"name":"握拳张手", "area":"手掌", "cue":"轻轻握拳，再舒展开五指。", "periodMs":4000, "themes":["quiet","meeting"]},
+  {"name":"坐姿夹臀", "area":"臀部", "cue":"轻轻收紧臀肌再放松，自然呼吸。", "periodMs":6000, "themes":["quiet"]},
+  {"name":"左右侧倾", "area":"肩颈", "cue":"保持双肩放松，头轻轻侧倾，回正后换边。", "periodMs":10000, "themes":["relax"]},
+  {"name":"左右看", "area":"眼睛", "cue":"保持头部不动，视线缓慢左右移动。", "periodMs":6000, "themes":["quiet","relax"]},
+  {"name":"交替抬膝", "area":"腿部", "cue":"坐稳，轻抬一侧膝盖，放下后换边。", "periodMs":6000, "themes":["relax"]},
+  {"name":"节奏呼吸", "area":"呼吸", "cue":"吸气 4 秒，呼气 6 秒，不要憋气。", "periodMs":10000, "themes":["quiet","relax"]}
+]

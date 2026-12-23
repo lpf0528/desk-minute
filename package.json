@@ -1,0 +1,20 @@
+{
+  "name": "desk-minute",
+  "version": "1.0.0",
+  "description": "工位一分钟",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vue-tsc": "^3.4.4"
+  },
+  "type": "module",
+  "private": true
+}
