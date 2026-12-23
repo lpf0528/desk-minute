@@ -71,20 +71,36 @@ export function createStick(c: CanvasRenderingContext2D, mode: number | string, 
     }
   }
 
-  // A profile keeps the heel and toe pivots visible.
+  // Keep both feet planted during the seated squeeze.
   function profile(u: number, direction: number) {
+    const squeeze = mode === 3
     const toe = mode === 'toe'
-    const angle = toe ? -.65*u : .65*u
+    const angle = squeeze ? 0 : toe ? -.65*u : .65*u
     const pivot = toe ? 0 : 18
     const x = 18 + pivot * (1 - Math.cos(angle))
     const y = 130 - pivot * Math.sin(angle)
+    const lift = squeeze ? 6*u : 0
+    // Let the thigh pivot at the knee while the upper body rises as a unit.
+    c.save()
+    c.translate(0, -lift)
     c.save()
     c.translate(-16, 30)
     head(u, 0, direction)
     c.restore()
-    line(`M-16 45V81Q-16 86 -11 86H14Q18 86 18 91L${x} ${y}`)
+    const hipX = -22 + 2*u
+    const torso = squeeze
+      ? `M-16 45V70C-16 75 ${hipX} 75 ${hipX} 82Q${hipX} 90 -11 90L14 ${86+lift}`
+      : 'M-16 45V81Q-16 86 -11 86H14'
+    line(`${torso}Q18 ${86+lift} 18 ${91+lift}L${x} ${y+lift}`)
     line('M-16 55L-3 75H17')
+    c.restore()
     line('M-31 92H3M-26 92V130', 2.4)
+    if (squeeze) {
+      line('M18 130H36')
+      point(-11, 91-lift)
+      arrow(-11, 115-lift, 0, -1)
+      return
+    }
     arrow(toe ? 48 : 7, 124 - 11*u, 0, -direction)
     c.translate(x, y)
     c.rotate(angle)
@@ -97,7 +113,7 @@ export function createStick(c: CanvasRenderingContext2D, mode: number | string, 
     const direction = up ? 1 : -1
     c.clearRect(-90, 0, 180, 148)
     c.save()
-    if (mode === 1 || mode === 'toe') {
+    if (mode === 1 || mode === 3 || mode === 'toe') {
       profile(u, direction)
       c.restore()
       return
@@ -107,24 +123,19 @@ export function createStick(c: CanvasRenderingContext2D, mode: number | string, 
       c.scale(1.8, 1.8)
       c.translate(0, 1)
     }
-    const squeeze = mode === 3 ? u : 0
-    const hip = 87 - squeeze*5
+    const hip = 87
     const breath = mode === 2 ? u : 0
     const shrug = mode === 0 ? u : 0
     both(sign => {
       const lift = mode === 'knee' ? Math.max(0, sign*side)*24 : 0
-      const x = 18 - squeeze*8
+      const x = 18
       line(`M0 ${hip}L${x} ${95-lift}V${130-lift}h11`)
       if (lift > 0) {
         point(x, 95-lift)
         arrow(43, 95-lift, 0, -direction)
       }
-      if (mode === 3) {
-        point(x*.55, hip + (95-hip)*.55)
-        arrow(47-7*u, 94, -direction, 0)
-      }
     })
-    if (mode === 3 || mode === 'knee') line('M-12 99H12', 2.4)
+    if (mode === 'knee') line('M-12 99H12', 2.4)
     c.translate(0, hip)
     if (mode === 'tilt') c.rotate(side*.46)
     const neck = -41 - breath*4
