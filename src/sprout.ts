@@ -18,6 +18,35 @@ export const sproutActions = [
     { name: '左右看', mode: 'gaze', period: 6, rise: 3 },
     { name: '交替抬膝', mode: 'knee', period: 6, rise: 3 },
 ];
+
+// Keep the pose and the direction cue on the same clock for every theme.
+// The hold stages are exact rest poses so details such as closed eyes stay visible.
+export function actionPose(mode: typeof sproutActions[number]['mode'], seconds: number, period: number, rise: number) {
+    const t = ((seconds % period) + period) % period;
+    const alternating = mode === 'turn' || mode === 'tilt' || mode === 'gaze' || mode === 'knee';
+    const duration = alternating ? period / 2 : period;
+    const elapsed = t % duration;
+    let phase: number;
+    let up: boolean;
+
+    if (mode === 0 || mode === 'rest') {
+        const lift = mode === 'rest' ? 1.5 : rise;
+        const hold = mode === 'rest' ? period - 3 : 1;
+        const lower = duration - lift - hold;
+        up = elapsed < lift + hold;
+        phase = elapsed < lift ? elapsed / lift
+            : elapsed < lift + hold ? 1
+            : Math.max(0, 1 - (elapsed - lift - hold) / lower);
+    } else {
+        const peak = alternating ? duration / 2 : rise;
+        up = elapsed < peak;
+        phase = up ? elapsed / peak : (duration - elapsed) / (duration - peak);
+    }
+
+    const progress = (1 - Math.cos(Math.PI * phase)) / 2;
+    return { progress, side: alternating ? (t < duration ? -progress : progress) : 0, up, cycle: t / period };
+}
+
 export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise }: typeof sproutActions[number], theme: 'sprout' | 'pig' | 'moon' | 'pixel' | 'glyph' | 'boy' | 'girl' | 'stick' = 'sprout') {
     const pig = theme === 'pig';
     const moon = theme === 'moon';
@@ -262,18 +291,10 @@ export function createPreview(c: CanvasRenderingContext2D, { mode, period, rise 
         c.restore();
     }
     return (seconds: number) => {
-        const t = seconds % period;
-        const alternating = mode === 'turn' || mode === 'tilt' || mode === 'gaze' || mode === 'knee';
-        const duration = alternating ? period / 2 : period;
-        const elapsed = t % duration;
-        const peak = alternating ? duration / 2 : rise;
-        const up = elapsed < peak;
-        const fall = mode === 'rest' ? 1 : duration - peak;
-        const phase = up ? elapsed / peak : Math.min(1, (duration - elapsed) / fall);
-        const progress = (1 - Math.cos(Math.PI * phase)) / 2;
-        const side = t < duration ? -progress : progress;
-        if (custom) return custom(progress, side, up, t / period);
-        if (moon) arrowOpacity = Math.min(1, 8 * progress, 8 * (1 - progress));
+        const { progress, side, up, cycle } = actionPose(mode, seconds, period, rise);
+        if (custom) return custom(progress, side, up, cycle);
+        arrowOpacity = mode === 0 ? Math.min(1, 8 * (1 - progress))
+            : moon ? Math.min(1, 8 * progress, 8 * (1 - progress)) : 1;
         draw(progress, up, side);
     };
 }

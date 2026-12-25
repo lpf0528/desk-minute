@@ -150,7 +150,7 @@ export function createPerson(c: CanvasRenderingContext2D, mode: string | number,
         dot(24,-6-6*shrug,5.5,6)
         dot(24,-6-6*shrug,3.5,4,paper)
       }
-      if (mode === 0) {
+      if (mode === 0 && u < 1) {
         c.translate(37,shoulder+4)
         c.scale(1,up ? 1 : -1)
         line('M0 6V-6m-4 4l4 -4 4 4','',2.4,accent)

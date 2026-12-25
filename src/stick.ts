@@ -157,7 +157,7 @@ export function createStick(c: CanvasRenderingContext2D, mode: number | string, 
         line(`M0 ${shoulder}Q14 ${y-2} 18 ${y+3}Q${26+10*breath} ${y+10} ${29+20*breath} ${y+31-24*breath}`)
         if (mode === 0) {
           point(18, y+3)
-          arrow(36, y+1, 0, -direction)
+          if (u < 1) arrow(36, y+1, 0, -direction)
         }
         if (mode === 2) arrow(51+14*u, -15-9*u, direction, 0)
       }

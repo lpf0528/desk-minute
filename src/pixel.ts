@@ -161,7 +161,7 @@ export function createPixelScene(c: CanvasRenderingContext2D, mode: string | num
       mirror(() => {
         block(12+breath,-17-shrug,12,19,fur)
         block(11+breath,-19-shrug,14,12,teal)
-        if (mode === 0) arrow(29,-23-shrug+(up ? 0 : 7),0,up ? -1 : 1)
+        if (mode === 0 && u < 1) arrow(29,-23-shrug+(up ? 0 : 7),0,up ? -1 : 1)
         if (mode === 2) arrow(up ? 36 : 29,-12,up ? 1 : -1,0)
       })
       c.translate(0,-31-round(shrug*.3)-breath)
